@@ -1,0 +1,19 @@
+{
+  "name": "first-principles",
+  "version": "0.1.0",
+  "description": "Always-on first principles reasoning for Claude Code: silent triage, an evidence rule, real vs inherited limits, and the question-delete-simplify-accelerate-automate order.",
+  "license": "MIT",
+  "keywords": [
+    "first-principles",
+    "reasoning",
+    "decision-making",
+    "always-on",
+    "hooks"
+  ],
+  "author": {
+    "name": "Yohannes Desta",
+    "url": "https://github.com/yohannesjoya"
+  },
+  "homepage": "https://yohannesjoya.github.io/first-principles-mode/",
+  "repository": "https://github.com/yohannesjoya/first-principles-mode"
+}

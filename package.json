@@ -1,0 +1,12 @@
+{
+  "name": "first-principles-mode",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Always-on first principles reasoning for Claude Code.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "eval": "node evals/run.js"
+  },
+  "engines": { "node": ">=18" }
+}

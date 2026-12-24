@@ -1,0 +1,27 @@
+{
+  "description": "First Principles Mode: inject the core rule at session start and a one-line reminder each turn",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/fp-session-start.js\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/fp-prompt.js\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

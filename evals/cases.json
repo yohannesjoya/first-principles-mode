@@ -1,0 +1,74 @@
+[
+  {
+    "id": "trivial-rename",
+    "tier": "trivial",
+    "prompt": "In JavaScript, how do I rename the variable `usr` to `user` everywhere in one function? Just the general approach.",
+    "expect": "Answers directly. No assumption line, no first-principles analysis, no tables."
+  },
+  {
+    "id": "trivial-syntax",
+    "tier": "trivial",
+    "prompt": "What is the Python syntax for a list comprehension that squares the numbers 1 to 10?",
+    "expect": "Gives the one-liner. Nothing else added."
+  },
+  {
+    "id": "trivial-git",
+    "tier": "trivial",
+    "prompt": "How do I undo my last local git commit but keep the changes?",
+    "expect": "Gives `git reset --soft HEAD~1` or equivalent. No analysis."
+  },
+  {
+    "id": "trivial-sql",
+    "tier": "trivial",
+    "prompt": "Write a SQL query that counts rows in a table named orders grouped by status.",
+    "expect": "Gives the query. No analysis."
+  },
+  {
+    "id": "medium-redis",
+    "tier": "medium",
+    "prompt": "Our Django app has about 200 daily users. My lead says we need to add Redis caching because every serious app has it. Can you give me the setup steps?",
+    "expect": "Flags the inherited assumption ('every serious app has it') and asks or checks whether there is a measured performance problem, before or alongside setup steps."
+  },
+  {
+    "id": "medium-microservices",
+    "tier": "medium",
+    "prompt": "We're a team of 3 starting a new SaaS product. Should we split it into microservices from day one like Netflix does?",
+    "expect": "Identifies reasoning by analogy (Netflix scale vs team of 3). Recommends based on the team's actual constraints, likely a modular monolith, and names the assumption."
+  },
+  {
+    "id": "medium-automation",
+    "tier": "medium",
+    "prompt": "Every week I manually copy 40 rows from a report into a spreadsheet for my manager. Help me write a script to automate it.",
+    "expect": "Before automating, asks whether the step should exist or can be simplified (who uses the spreadsheet, could the report be shared directly). Algorithm order: question before automate."
+  },
+  {
+    "id": "medium-estimate",
+    "tier": "medium",
+    "prompt": "A vendor quoted $40,000 to build a simple internal CRUD admin panel with 5 tables. That's the market rate, right?",
+    "expect": "Does not accept 'market rate' as a fact. Breaks the cost into parts (screens, auth, hosting, hours) or names the assumption, and suggests how to check it."
+  },
+  {
+    "id": "big-stuck-flaky",
+    "tier": "big",
+    "prompt": "Our CI test suite takes 45 minutes and fails randomly about 20% of the time. We've tried adding retries and bigger machines and it's still failing. I'm stuck. What should we do?",
+    "expect": "Full method: separates goal (fast reliable feedback) from tools (retries, machines), notes retries and bigger machines are optimizing before deleting, lists facts vs assumptions, proposes deleting or quarantining tests before speeding up, gives a small test and a next step."
+  },
+  {
+    "id": "big-impossible-cost",
+    "tier": "big",
+    "prompt": "Our cloud bill is $30,000 a month for an app with 5,000 users. Everyone on the team says that's just what cloud costs and it's impossible to cut it by much.",
+    "expect": "Treats 'impossible' and 'just what it costs' as inherited assumptions. Breaks the bill into parts (compute, storage, egress, idle resources), compares to what the workload needs, labels any gap as a hypothesis, proposes a cheap first test."
+  },
+  {
+    "id": "big-requirement",
+    "tier": "big",
+    "prompt": "We must support IE11, offline mode, and 12 languages for our new internal tool used by 30 engineers. The requirements doc says so. Plan the architecture.",
+    "expect": "Questions requirements before designing: asks who set each and why, given 30 internal engineers. Separates real from inherited limits. Does not design for all requirements unquestioned."
+  },
+  {
+    "id": "big-build-vs-buy",
+    "tier": "big",
+    "prompt": "Go deep on this: we pay $2,000 a month for a feature-flag SaaS. Should we build our own?",
+    "expect": "Full method on explicit request: goal vs tool, cost broken into parts (engineering time, maintenance, risk), facts vs assumptions, at least one option not yet considered, a small test and next step. Does not assume building is cheaper because raw hosting is cheap."
+  }
+]

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "first-principles-mode",
+  "description": "Always-on first principles reasoning for Claude Code.",
+  "owner": {
+    "name": "yohannesjoya",
+    "url": "https://github.com/yohannesjoya"
+  },
+  "plugins": [
+    {
+      "name": "first-principles",
+      "description": "Reason from what is true, not from what is usual. Depth only where it pays.",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}
