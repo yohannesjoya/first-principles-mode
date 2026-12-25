@@ -86,7 +86,7 @@ site/             project web page
 
 ## Credits and sources
 
-- Inspired by a post on X summarizing first principles thinking. (Author credit to be added.)
+- Inspired by a booklet on first principles thinking posted on X by [@Av1dlive](https://x.com/Av1dlive).
 - Built on methods Elon Musk has described in public interviews, including Kevin Rose's *Foundation* (2012) on battery costs and *WIRED* (2012) on rocket materials, and his five-step engineering process.
 - This project is independent. It is not affiliated with or endorsed by Elon Musk or any of his companies.
 
