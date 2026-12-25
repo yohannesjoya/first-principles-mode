@@ -4,235 +4,261 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>First Principles Mode</title>
-<meta name="description" content="Always-on first principles reasoning for Claude Code. Silent triage, an evidence rule, real vs inherited limits, and the question-delete-simplify-accelerate-automate order.">
+<meta name="description" content="A Claude Code plugin that questions what is usual before copying it.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=Caveat:wght@600&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg: #fbfaf7;
-    --surface: #f1efe9;
-    --text: #1d1c1a;
-    --muted: #5f5c55;
-    --line: #d9d5cc;
-    --accent: #23395d;
-    --accent-soft: #e3e8f1;
-    --good: #2f6b3f;
-    --warn: #8a4b12;
-    --code-bg: #1f2430;
-    --code-text: #e8e6e1;
+:root {
+  --paper: #fbfcfe;
+  --ink: #1b2540;
+  --graphite: #5d6680;
+  --rule: #e2e6ef;
+  --pencil: #e0393e;
+  --code-bg: #f1f3f8;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #121726;
+    --ink: #e8ebf3;
+    --graphite: #9aa3ba;
+    --rule: #262e45;
+    --pencil: #ff6b6e;
+    --code-bg: #1b2236;
   }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --bg: #141413;
-      --surface: #1d1d1b;
-      --text: #ecebe7;
-      --muted: #a3a09a;
-      --line: #34332f;
-      --accent: #9fb4d9;
-      --accent-soft: #232b39;
-      --good: #8cc79a;
-      --warn: #e0a56a;
-      --code-bg: #0e0f12;
-      --code-text: #e8e6e1;
-    }
-  }
-  :root[data-theme="dark"] {
-    --bg: #141413; --surface: #1d1d1b; --text: #ecebe7; --muted: #a3a09a; --line: #34332f;
-    --accent: #9fb4d9; --accent-soft: #232b39; --good: #8cc79a; --warn: #e0a56a;
-    --code-bg: #0e0f12; --code-text: #e8e6e1;
-  }
-  * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
-  body {
-    margin: 0; background: var(--bg); color: var(--text);
-    font: 18px/1.6 "Source Serif 4", Georgia, serif;
-  }
-  main { max-width: 760px; margin: 0 auto; padding: 56px 16px 80px; }
-  h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); line-height: 1.08; margin: 0 0 12px; font-weight: 700; letter-spacing: -0.01em; }
-  h1 em { color: var(--accent); font-weight: 400; }
-  h2 { font-size: 1.6rem; margin: 64px 0 12px; line-height: 1.2; }
-  .kicker { font: 500 0.75rem/1 "JetBrains Mono", monospace; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
-  .lede { font-size: 1.2rem; color: var(--muted); margin: 0 0 28px; }
-  p { margin: 0 0 16px; }
-  code, pre { font-family: "JetBrains Mono", monospace; font-size: 0.85em; }
-  :not(pre) > code { background: var(--surface); padding: 1px 5px; border-radius: 4px; }
-  pre { background: var(--code-bg); color: var(--code-text); padding: 16px; border-radius: 8px; overflow-x: auto; line-height: 1.5; margin: 0 0 16px; }
-  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 8px; }
-  .btn { display: inline-block; padding: 10px 18px; border-radius: 8px; text-decoration: none; font: 500 0.9rem/1.2 "JetBrains Mono", monospace; border: 1px solid var(--accent); }
-  .btn.primary { background: var(--accent); color: var(--bg); }
-  .btn.secondary { color: var(--accent); }
-  figure { margin: 24px 0; }
-  figure svg { width: 100%; height: auto; display: block; }
-  figcaption { color: var(--muted); font-style: italic; font-size: 0.95rem; text-align: center; margin-top: 8px; }
-  .levels { display: grid; gap: 12px; margin: 16px 0; }
-  .level { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; background: var(--surface); }
-  .level h3 { margin: 0 0 4px; font-size: 1.05rem; }
-  .level p { margin: 0; color: var(--muted); font-size: 0.98rem; }
-  .tag { font: 500 0.72rem/1 "JetBrains Mono", monospace; padding: 3px 7px; border-radius: 4px; background: var(--accent-soft); color: var(--accent); margin-right: 6px; vertical-align: 2px; }
-  ol.rules { padding-left: 22px; }
-  ol.rules li { margin-bottom: 10px; }
-  .compare { display: grid; grid-template-columns: 1fr; gap: 12px; margin: 16px 0 8px; }
-  @media (min-width: 700px) { .compare { grid-template-columns: 1fr 1fr; } }
-  .panel { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; font-size: 0.95rem; }
-  .panel h4 { margin: 0 0 8px; font: 500 0.75rem/1 "JetBrains Mono", monospace; letter-spacing: 0.1em; text-transform: uppercase; }
-  .panel.before h4 { color: var(--warn); }
-  .panel.after h4 { color: var(--good); }
-  .panel p { margin: 0 0 8px; }
-  .prompt { border-left: 3px solid var(--accent); padding: 4px 0 4px 12px; color: var(--muted); font-style: italic; margin: 16px 0 0; }
-  .note { font-size: 0.9rem; color: var(--muted); }
-  table { width: 100%; border-collapse: collapse; font-size: 0.95rem; margin: 12px 0 16px; }
-  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  th { font-weight: 600; }
-  .table-wrap { overflow-x: auto; }
-  footer { margin-top: 72px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9rem; }
-  a { color: var(--accent); }
-  .theme-toggle { position: fixed; top: 12px; right: 12px; background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font: 500 0.75rem "JetBrains Mono", monospace; cursor: pointer; }
+}
+:root[data-theme="dark"] {
+  --paper: #121726;
+  --ink: #e8ebf3;
+  --graphite: #9aa3ba;
+  --rule: #262e45;
+  --pencil: #ff6b6e;
+  --code-bg: #1b2236;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1.0625rem/1.55 "IBM Plex Sans", system-ui, sans-serif;
+}
+a { color: inherit; text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--pencil); outline-offset: 3px; border-radius: 4px; }
+
+.wrap { max-width: 880px; margin: 0 auto; padding: 0 16px; }
+
+header.top {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 24px 0;
+  font-weight: 500;
+}
+header.top a { text-decoration: none; color: var(--graphite); }
+header.top a:hover { color: var(--ink); }
+
+/* Hero: the claim gets struck through, the note answers it */
+.hero { padding: 72px 0 40px; }
+.claim {
+  margin: 0;
+  font-weight: 700;
+  font-size: clamp(2.4rem, 7.5vw, 4.75rem);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+}
+.claim-line {
+  background-image: linear-gradient(var(--pencil), var(--pencil));
+  background-repeat: no-repeat;
+  background-position: 0 58%;
+  background-size: 0% 0.09em;
+  transition: background-size 700ms cubic-bezier(.6,0,.2,1);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.struck .claim-line { background-size: 100% 0.09em; }
+.note {
+  display: block;
+  margin: 18px 0 0 0.2em;
+  font: 600 clamp(1.6rem, 4vw, 2.2rem)/1.2 "Caveat", cursive;
+  color: var(--pencil);
+  opacity: 0;
+  transform: translateY(6px) rotate(-1.5deg);
+  transform-origin: left center;
+  transition: opacity 400ms ease 650ms, transform 400ms ease 650ms;
+}
+.struck .note { opacity: 1; transform: translateY(0) rotate(-1.5deg); }
+.another {
+  margin-top: 20px;
+  padding: 0;
+  background: none; border: 0;
+  font: inherit; font-size: 0.95rem;
+  color: var(--graphite);
+  text-decoration: underline; text-underline-offset: 3px;
+  cursor: pointer;
+}
+.another:hover { color: var(--ink); }
+
+.lede {
+  max-width: 34ch;
+  margin: 56px 0 28px;
+  font-size: 1.375rem;
+  line-height: 1.4;
+}
+
+/* Install */
+.install { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; max-width: 720px; }
+.cmd {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--code-bg);
+  border-radius: 8px;
+  padding: 12px 12px 12px 16px;
+}
+.cmd code {
+  flex: 1; min-width: 0;
+  overflow-x: auto; white-space: nowrap;
+  scrollbar-width: none;
+  font: 400 0.9rem/1.4 "IBM Plex Mono", ui-monospace, monospace;
+}
+.cmd code::before { content: "$ "; color: var(--graphite); }
+.copy {
+  flex: none;
+  padding: 6px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 500 0.8rem "IBM Plex Sans", sans-serif;
+  cursor: pointer;
+}
+.copy:hover { border-color: var(--graphite); }
+
+/* Depths */
+.depths {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px;
+  margin: 96px 0 0;
+  padding: 32px 0 0;
+  border-top: 1px solid var(--rule);
+}
+.depths h2 { margin: 0 0 6px; font-size: 1.125rem; font-weight: 700; }
+.depths p { margin: 0; color: var(--graphite); font-size: 0.98rem; }
+.bar { display: flex; gap: 4px; margin-bottom: 14px; }
+.bar i { width: 22px; height: 6px; border-radius: 3px; background: var(--rule); }
+.bar i.on { background: var(--ink); }
+
+footer {
+  margin: 96px 0 0;
+  padding: 24px 0 40px;
+  border-top: 1px solid var(--rule);
+  color: var(--graphite);
+  font-size: 0.875rem;
+}
+footer p { margin: 0 0 6px; max-width: 70ch; }
+footer nav { display: flex; flex-wrap: wrap; gap: 20px; margin-bottom: 14px; font-weight: 500; color: var(--ink); }
+
+@media (max-width: 640px) {
+  .hero { padding-top: 40px; }
+  .lede { margin-top: 40px; font-size: 1.2rem; }
+  .depths { grid-template-columns: 1fr; gap: 24px; margin-top: 64px; }
+  .cmd code { white-space: normal; overflow-wrap: anywhere; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .claim-line, .note { transition: none; }
+}
 </style>
 </head>
 <body>
-<button class="theme-toggle" type="button" aria-label="Toggle color theme">theme</button>
-<main>
-  <p class="kicker">Claude Code plugin · open source · MIT</p>
-  <h1>First Principles Mode<br><em>for Claude Code</em></h1>
-  <p class="lede">Claude reasons from what is true instead of copying what is usual, and spends that depth only where it pays.</p>
-  <div class="cta">
-    <a class="btn primary" href="#install">Install</a>
-    <a class="btn secondary" href="https://github.com/yohannesjoya/first-principles-mode">GitHub</a>
-  </div>
+<div class="wrap">
+  <header class="top">
+    <span>first-principles</span>
+    <a href="https://github.com/yohannesjoya/first-principles-mode">GitHub</a>
+  </header>
 
-  <h2>Copying works until it doesn't</h2>
-  <p>Most answers reuse an existing solution. That is fast, and for small problems it is right. It fails when the old answer carries assumptions nobody has checked: <em>every serious app needs a cache</em>, <em>that's just what cloud costs</em>, <em>the requirements doc says so</em>.</p>
-  <p>Reasoning from first principles means going down to what you can actually verify, then building back up. The answer you reach may look nothing like the one everyone copied.</p>
+  <main>
+    <section class="hero" id="hero" aria-live="polite">
+      <p class="claim"><span class="claim-line" id="claim">Every serious app needs Redis.</span></p>
+      <span class="note" id="note">200 users a day? Measure first.</span>
+      <button class="another" id="another" type="button">Show another</button>
+    </section>
 
-  <figure>
-    <svg viewBox="0 0 640 230" role="img" aria-labelledby="arc-title">
-      <title id="arc-title">Two paths from problem to answer: a straight dashed path by analogy, and a curved path down through verified facts</title>
-      <defs>
-        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-          <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/>
-        </marker>
-        <marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-          <path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/>
-        </marker>
-      </defs>
-      <circle cx="90" cy="60" r="10" fill="var(--bg)" stroke="var(--text)" stroke-width="2"/>
-      <circle cx="550" cy="60" r="10" fill="var(--bg)" stroke="var(--text)" stroke-width="2"/>
-      <text x="90" y="34" text-anchor="middle" fill="var(--text)" font-size="17">Problem</text>
-      <text x="550" y="34" text-anchor="middle" fill="var(--text)" font-size="17">Answer</text>
-      <line x1="104" y1="60" x2="534" y2="60" stroke="var(--muted)" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#arrow-muted)"/>
-      <text x="320" y="50" text-anchor="middle" fill="var(--muted)" font-size="15" font-style="italic">copy what others did</text>
-      <path d="M95,72 C150,200 490,200 545,74" fill="none" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#arrow)"/>
-      <rect x="215" y="160" width="210" height="40" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-      <text x="320" y="186" text-anchor="middle" fill="var(--accent)" font-size="16">what you can verify</text>
-    </svg>
-    <figcaption>Analogy goes straight across, assumptions included. First principles goes down to verified facts, then back up.</figcaption>
-  </figure>
+    <p class="lede">A Claude Code plugin that questions what is usual before copying it.</p>
 
-  <h2>Depth only where it pays</h2>
-  <p>Running a full analysis on every request would be the method failing its own test. So every request is triaged silently first.</p>
-  <div class="levels">
-    <div class="level"><h3><span class="tag">L0</span>Copy</h3><p>Small, familiar, reversible, with a known answer. A normal reply. Nothing added.</p></div>
-    <div class="level"><h3><span class="tag">L1</span>Check</h3><p>A choice, a cost or limit claim, "always done this way", an unowned requirement, a new dependency. The reply plus one line naming the assumption that matters.</p></div>
-    <div class="level"><h3><span class="tag">L2</span>Full method</h3><p>Big, new, stuck, expensive, or hard to reverse. Goal vs tool, facts vs assumptions with sources, real vs inherited limits, rebuilt options, a small test.</p></div>
-  </div>
-
-  <h2>Four rules at every level</h2>
-  <ol class="rules">
-    <li><strong>Ask whether it should exist</strong> before automating, optimizing, speeding up, or adding anything. Question, delete, simplify, accelerate, automate, in that order.</li>
-    <li><strong>No fact without a source.</strong> Measured, documented, user data, or derived. Everything else is an assumption, including confident claims from the user.</li>
-    <li><strong>Say where a limit comes from.</strong> Physics, law, money, time, and people are real. Habit, convention, and "usual" prices are inherited.</li>
-    <li><strong>Don't stall.</strong> Every answer ends with a next step.</li>
-  </ol>
-
-  <figure>
-    <svg viewBox="0 0 640 120" role="img" aria-labelledby="algo-title">
-      <title id="algo-title">The five steps in order: question, delete, simplify, accelerate, automate</title>
-      <g font-size="15" text-anchor="middle">
-        <rect x="8" y="30" width="108" height="50" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-        <text x="62" y="60" fill="var(--accent)" font-weight="600">Question</text>
-        <rect x="136" y="30" width="108" height="50" rx="8" fill="var(--surface)" stroke="var(--line)" stroke-width="1.5"/>
-        <text x="190" y="60" fill="var(--text)">Delete</text>
-        <rect x="264" y="30" width="108" height="50" rx="8" fill="var(--surface)" stroke="var(--line)" stroke-width="1.5"/>
-        <text x="318" y="60" fill="var(--text)">Simplify</text>
-        <rect x="392" y="30" width="108" height="50" rx="8" fill="var(--surface)" stroke="var(--line)" stroke-width="1.5"/>
-        <text x="446" y="60" fill="var(--text)">Accelerate</text>
-        <rect x="520" y="30" width="112" height="50" rx="8" fill="var(--surface)" stroke="var(--line)" stroke-width="1.5"/>
-        <text x="576" y="60" fill="var(--text)">Automate</text>
-      </g>
-      <g stroke="var(--muted)" stroke-width="2">
-        <line x1="118" y1="55" x2="134" y2="55"/><line x1="246" y1="55" x2="262" y2="55"/>
-        <line x1="374" y1="55" x2="390" y2="55"/><line x1="502" y1="55" x2="518" y2="55"/>
-      </g>
-      <text x="320" y="108" text-anchor="middle" fill="var(--muted)" font-size="14" font-style="italic">Automating a step that should not exist wastes all the work done on it.</text>
-    </svg>
-  </figure>
-
-  <h2>What changes</h2>
-  <p class="prompt">"Our Django app has about 200 daily users. My lead says we need Redis caching because every serious app has it. Give me the setup steps."</p>
-  <div class="compare">
-    <div class="panel before">
-      <h4>Without</h4>
-      <p>Installs Redis, configures <code>CACHES</code>, adds a cache decorator to views, explains cache invalidation.</p>
+    <div class="install">
+      <div class="cmd"><code>claude plugin marketplace add yohannesjoya/first-principles-mode</code><button class="copy" type="button">Copy</button></div>
+      <div class="cmd"><code>claude plugin install first-principles@first-principles-mode</code><button class="copy" type="button">Copy</button></div>
     </div>
-    <div class="panel after">
-      <h4>With First Principles Mode</h4>
-      <p>Gives the setup steps, and adds:</p>
-      <p><code>Assumption: the app needs a cache (inherited: "every serious app has it"; no measured slowness).</code></p>
-      <p>Next step: measure p95 response time first. At 200 daily users, a missing database index is a more likely cause than a missing cache.</p>
-    </div>
-  </div>
-  <p class="note">Illustrative example of the intended behavior, written by hand. Measured results are in the evals below.</p>
 
-  <h2>Evals included</h2>
-  <p>Twelve neutral cases run with and without the mode, scored by a judge model against a rubric: four trivial (should stay quiet), four medium (should flag one assumption), four big (should run the full method). The trivial cases measure false alarms, because overuse is the main risk.</p>
-  <p class="note">No results are published yet. Run them yourself with <code>ANTHROPIC_API_KEY=... npm run eval</code>; results will be added here with the model and date.</p>
-
-  <h2>Where it falls short</h2>
-  <p>The method has real failure modes. Each one has a mitigation in the plugin.</p>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>Limitation</th><th>Mitigation</th></tr></thead>
-      <tbody>
-        <tr><td>Overuse on small tasks</td><td>Silent triage; pick the lower level when unsure</td></tr>
-        <tr><td>Guesses labelled as facts</td><td>No fact without a source</td></tr>
-        <tr><td>Agreeing with the user</td><td>User claims are assumptions until checked</td></tr>
-        <tr><td>Deleting something whose purpose is unknown</td><td>Reversibility and test check before deleting</td></tr>
-        <tr><td>Treating only physics as a real limit</td><td>Law, money, time, and people count too</td></tr>
-        <tr><td>Materials cost mistaken for a price</td><td>The gap is a hypothesis to test</td></tr>
-        <tr><td>Survivorship bias</td><td>End in a small test with kill criteria</td></tr>
-        <tr><td>Analysis paralysis</td><td>Every answer ends with a next step</td></tr>
-        <tr><td>Token cost of always-on</td><td>Rule once per session, one line per turn, method only at L2</td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <h2 id="install">Install</h2>
-  <pre><code>claude plugin marketplace add yohannesjoya/first-principles-mode
-claude plugin install first-principles@first-principles-mode</code></pre>
-  <p>Start a new session. Control it with <code>/fp full</code>, <code>/fp light</code>, or <code>/fp off</code>. Say "go deep" in any prompt to force the full method for that turn.</p>
+    <section class="depths" aria-label="How deep it goes">
+      <div>
+        <div class="bar" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+        <h2>Small task</h2>
+        <p>Normal answer. Nothing added.</p>
+      </div>
+      <div>
+        <div class="bar" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i></div>
+        <h2>A choice</h2>
+        <p>One line naming the assumption behind it.</p>
+      </div>
+      <div>
+        <div class="bar" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i></div>
+        <h2>Big or stuck</h2>
+        <p>Break it down, rebuild from facts, test small.</p>
+      </div>
+    </section>
+  </main>
 
   <footer>
-    <p>Inspired by a post on X summarizing first principles thinking. Built on methods Elon Musk has described in public interviews (Kevin Rose, 2012; WIRED, 2012) and his five-step engineering process. This project is independent and not affiliated with or endorsed by Elon Musk or his companies.</p>
-    <p>MIT License · <a href="https://github.com/yohannesjoya/first-principles-mode">Source on GitHub</a></p>
+    <nav>
+      <a href="https://github.com/yohannesjoya/first-principles-mode">Source</a>
+      <a href="https://github.com/yohannesjoya/first-principles-mode/blob/main/LIMITATIONS.md">Limitations</a>
+      <a href="https://github.com/yohannesjoya/first-principles-mode/tree/main/evals">Evals</a>
+    </nav>
+    <p>Inspired by a post on X summarizing first principles thinking. Built on methods Elon Musk has described in public interviews.</p>
+    <p>Independent project, not affiliated with or endorsed by Elon Musk or his companies. MIT license.</p>
   </footer>
-</main>
+</div>
+
 <script>
-  (function () {
-    var root = document.documentElement;
-    var btn = document.querySelector('.theme-toggle');
-    try {
-      var saved = localStorage.getItem('fp-theme');
-      if (saved) root.setAttribute('data-theme', saved);
-    } catch (e) {}
-    btn.addEventListener('click', function () {
-      var current = root.getAttribute('data-theme')
-        || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-      var next = current === 'dark' ? 'light' : 'dark';
-      root.setAttribute('data-theme', next);
-      try { localStorage.setItem('fp-theme', next); } catch (e) {}
+(function () {
+  var claims = [
+    ["Every serious app needs Redis.", "200 users a day? Measure first."],
+    ["Cloud just costs this much.", "What does the compute itself cost?"],
+    ["The spec says it must support IE11.", "Who asked? Check the traffic."],
+    ["We need microservices to scale.", "Scale to what? Delete first."]
+  ];
+  var i = 0;
+  var hero = document.getElementById("hero");
+  var claim = document.getElementById("claim");
+  var note = document.getElementById("note");
+
+  function strike() {
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { hero.classList.add("struck"); });
     });
-  })();
+  }
+  strike();
+
+  document.getElementById("another").addEventListener("click", function () {
+    i = (i + 1) % claims.length;
+    hero.classList.remove("struck");
+    claim.textContent = claims[i][0];
+    note.textContent = claims[i][1];
+    strike();
+  });
+
+  document.querySelectorAll(".copy").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var text = btn.previousElementSibling.textContent;
+      try {
+        navigator.clipboard.writeText(text).then(function () {
+          btn.textContent = "Copied";
+          setTimeout(function () { btn.textContent = "Copy"; }, 1500);
+        }, function () { btn.textContent = "Select and copy"; });
+      } catch (e) { btn.textContent = "Select and copy"; }
+    });
+  });
+})();
 </script>
 </body>
 </html>
